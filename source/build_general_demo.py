@@ -13,6 +13,11 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "source"
 DECK = "Item_General_Demo.html"
 NOTES = "Item_General_Demo.md"
+CASE_STARTS = {
+    "01": "r5_c01_video", "02": "r5_c02_video", "03": "r5_c03_01",
+    "04": "r5_avl_01", "05": "r5_c04_01", "06": "r5_c05_01",
+    "07": "r5_c06_01", "08": "r5_c08_01", "09": "vision_ai_demo",
+}
 OMIT = {
     "r4_partnership_compass", "d51_joint_roles", "d50_accelerator",
     "r4_day1_inputs",
@@ -355,7 +360,11 @@ def prepare_sources(root):
             if node.parent.name not in {"style", "script"}:
                 node.replace_with(customer_copy(str(node), english=node.find_parent(class_="en") is not None))
         if page["id"] == "r5_case_overview":
-            card = doc.find("span", class_="num", string="09").find_parent("section")
+            for card in doc.select("section.case"):
+                number = card.select_one("h2 .num").get_text(strip=True)
+                card.name = "a"
+                card["href"] = "#" + CASE_STARTS[number]
+            card = doc.select_one('a.case[href="#vision_ai_demo"]')
             card.select_one("h2 .zh").string = "Vision AI｜园区视觉与 IoT"
             card.select_one("h2 .en").string = "Vision AI | Yard vision and IoT"
             card.select_one("p .zh").string = "从眼镜识物、寄件取数和作业复核，到用 3D 园区视图定位异常。"
@@ -550,6 +559,27 @@ def prepare_sources(root):
     for link in modal.select("[data-project-download]"):
         link.decompose()
     modal.select_one('[data-local-download="html"]').decompose()
+    style = shell.new_tag("style")
+    style.string = """
+#r5_case_overview a.case {display:block;color:inherit;text-decoration:none}
+#r5_case_overview a.case:is(:hover,:focus-visible) h2 {text-decoration:underline;text-underline-offset:4px}
+#r5_case_overview a.case:focus-visible {outline:3px solid currentColor;outline-offset:4px}
+"""
+    shell.head.append(style)
+    navigation = shell.new_tag("script")
+    navigation.string = """
+document.querySelectorAll('#r5_case_overview a.case').forEach(link => {
+  link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    const deck = window.ISS_MEETING;
+    const index = deck.pages.findIndex(page => page.id === link.hash.slice(1));
+    if (index < 0) return;
+    event.preventDefault();
+    deck.goTo(index);
+  });
+});
+"""
+    shell.body.append(navigation)
     template = str(shell).replace(
         "if(location.protocol==='file:'){const zip=document.querySelector('[data-project-download]');",
         "if(location.protocol==='file:'&&document.querySelector('[data-project-download]')){const zip=document.querySelector('[data-project-download]');",
@@ -584,7 +614,17 @@ def main():
         )
         result = result.replace("</body>", media_controls + "</body>", 1)
         result = re.sub(r"[ \t]+(?=\n)", "", result)
+        for target in CASE_STARTS.values():
+            if result.count(f'href="#{target}"') != 1 or f'id="{target}"' not in result:
+                raise ValueError(f"Missing or duplicate case link or missing slide: {target}")
         (ROOT / DECK).write_text(result)
+        # Pages serves the same deck one level below the project root, in English.
+        published = (result.replace("media/", "../media/").replace("assets/", "../assets/")
+                     .replace('href="index.html"', 'href="../index.html"')
+                     .replace('href="docs/', 'href="../docs/')
+                     .replace("get('lang','zh')", "get('lang','en')"))
+        (ROOT / "general").mkdir(exist_ok=True)
+        (ROOT / "general" / "index.html").write_text(published)
         shutil.copy2(root / NOTES, ROOT / "docs" / NOTES)
 
 
