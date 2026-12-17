@@ -1,6 +1,7 @@
 """Real Chrome regression and optional private screenshots for the legacy General deck.
 
 Requires requirements-dev.txt plus playwright; uses installed Google Chrome.
+Optional screenshots also require Pillow.
   python3 source/verify_general_demo.py --output-dir .multica/evidence --shots
 Screenshots may contain existing deck material: keep the output directory private.
 """
@@ -26,6 +27,32 @@ class QuietHandler(SimpleHTTPRequestHandler):
             super().copyfile(source, outputfile)
         except (BrokenPipeError, ConnectionResetError):
             pass
+
+
+def capture_scene(page, index, path):
+    # Capture visible strips: Chrome can leave stale blank regions when one
+    # screenshot reaches far beyond the viewport on this long scrolling deck.
+    from io import BytesIO
+    from math import ceil, floor
+    from PIL import Image
+    scene = page.locator('.scene').nth(index)
+    box = scene.bounding_box()
+    top = floor(box['y'] + page.evaluate('scrollY'))
+    left, width, height = floor(box['x']), ceil(box['width']), ceil(box['height'])
+    canvas = Image.new('RGB', (width, height))
+    chrome = page.add_style_tag(content='.topbar,.bottom-bar,.chapter-rail{visibility:hidden!important}')
+    try:
+        viewport_height = page.viewport_size['height']
+        for offset in range(0, height, viewport_height):
+            piece = min(viewport_height, height-offset)
+            page.evaluate('(y)=>scrollTo({top:y,behavior:"instant"})', top+offset)
+            page.wait_for_timeout(80)
+            visible_top = round(top+offset-page.evaluate('scrollY'))
+            data = Image.open(BytesIO(page.screenshot())).convert('RGB')
+            canvas.paste(data.crop((left, visible_top, left+width, visible_top+piece)), (0,offset))
+        canvas.save(path)
+    finally:
+        chrome.evaluate('(e)=>e.remove()')
 
 
 def main():
@@ -89,8 +116,7 @@ def main():
                         if metrics['clipped']:
                             results['layout'].append({'lang':lang, 'theme':theme, 'page':index+1, 'clipped':metrics['clipped']})
                         if args.shots:
-                            page.wait_for_timeout(250)
-                            page.locator('.scene').nth(index).screenshot(path=str(directory / f'{index+1:02}.png'), style='.topbar,.bottom-bar,.chapter-rail{visibility:hidden!important}.scene.entered .page-inner{animation:none!important}')
+                            capture_scene(page, index, directory / f'{index+1:02}.png')
                     # Theme and language preserve a mid-deck page after asynchronous media replacement.
                     page.evaluate('ISS_MEETING.goTo(46)')
                     page.click('#language'); page.wait_for_timeout(100)
@@ -191,13 +217,16 @@ def main():
                 if m.locator('html').get_attribute('data-lang') != lang:m.click('#language')
                 for theme in ['day','night']:
                     if m.locator('html').get_attribute('data-theme') != theme:m.click('#theme')
-                    for n in [1,2,4,*CASES,63,72,82]:
+                    for n in [1,2,4,*CASES,63,72,73,82]:
                         m.evaluate('(n)=>ISS_MEETING.goTo(n-1)',n);m.wait_for_timeout(80)
                         check(m.evaluate('document.documentElement.scrollWidth<=390&&innerWidth===390'),f'Mobile {lang}/{theme} page {n} no horizontal document overflow')
                         check(m.evaluate('ISS_MEETING.current+1')==n,f'Mobile {lang}/{theme} direct page {n}')
                         if args.shots:
                             folder=out/f'mobile-{lang}-{theme}';folder.mkdir(exist_ok=True)
-                            m.locator('.scene').nth(n-1).screenshot(path=str(folder/f'{n:02}.png'),style='.topbar,.bottom-bar{visibility:hidden!important}')
+                            capture_scene(m, n-1, folder/f'{n:02}.png')
+            m.evaluate('ISS_MEETING.goTo(72)')
+            table_scroll = m.locator('#r5_implementation_overview .general-table-scroll').evaluate('(e)=>{e.scrollLeft=100;return e.scrollLeft}')
+            check(table_scroll > 0, 'Phone matrix scrolls within its accessible table region')
             mobile.close()
             # A genuinely fresh file context tests each entry's own default language.
             for path, expected in [('general/index.html','en'),('Item_General_Demo.html','zh')]:
