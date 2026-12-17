@@ -12,9 +12,14 @@
     root.style.setProperty('--general-top', `${document.querySelector('.topbar').offsetHeight}px`);
     root.style.setProperty('--general-bottom', `${document.querySelector('.bottom-bar').offsetHeight}px`);
   }
-  new ResizeObserver(syncStage).observe(document.querySelector('.topbar'));
-  new ResizeObserver(syncStage).observe(document.querySelector('.bottom-bar'));
+  new ResizeObserver(() => { syncStage(); requestAnimationFrame(() => deck.realign()); }).observe(document.querySelector('.topbar'));
+  new ResizeObserver(() => { syncStage(); requestAnimationFrame(() => deck.realign()); }).observe(document.querySelector('.bottom-bar'));
   syncStage();
+  let layoutFrame;
+  new ResizeObserver(() => {
+    cancelAnimationFrame(layoutFrame);
+    layoutFrame = requestAnimationFrame(() => { deck.realign(); fitMedia(); });
+  }).observe(document.getElementById('story'));
 
   function focusMode(value) {
     const current = deck.current;
@@ -67,7 +72,7 @@
     const current = deck.current;
     requestAnimationFrame(() => { if (deck.current === current) deck.goTo(current); fitMedia(); });
   }).observe(root, {attributes: true, attributeFilter: ['data-lang', 'data-theme']});
-  window.addEventListener('resize', () => requestAnimationFrame(fitMedia));
+  window.addEventListener('resize', () => requestAnimationFrame(() => { deck.goTo(deck.current); fitMedia(); }));
   function stopOffstage() {
     scenes.forEach((scene, index) => {
       const onstage = index === deck.current && !scene.hidden;

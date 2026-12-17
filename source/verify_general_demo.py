@@ -86,7 +86,7 @@ def main():
             check(page.locator('html').get_attribute('data-lang') == 'en', 'Clean no-parameter Pages entry is English despite workshop preference')
             check(page.locator('html').get_attribute('data-theme') == 'day', 'Workshop night preference is isolated')
             check(page.evaluate('ISS_MEETING.visible().length') == 82, 'Workshop visibility is isolated')
-            check(page.evaluate("localStorage.getItem('item-general.discussion.notes')===localStorage.getItem('iss-r5.discussion.notes')"), 'Existing notes are copied without deleting legacy data')
+            check(page.evaluate("localStorage.getItem('item-general.discussion.notes')===null"), 'Workshop notes are never automatically copied into General')
 
             for lang in ['en', 'zh']:
                 if page.locator('html').get_attribute('data-lang') != lang:
@@ -174,7 +174,7 @@ def main():
             with page.expect_download() as download:
                 page.click('#export-meeting-notes')
             note_file = Path(download.value.path())
-            check(json.loads(note_file.read_text())['notes']['r4_cover']['conclusion'] == 'retained regression fixture', 'Existing note data exports intact')
+            check(json.loads(note_file.read_text())['notes'] == {}, 'General export excludes workshop notes before explicit import')
             fixture = out / 'notes-fixture.json'
             fixture.write_text(json.dumps({'type':'iss-r5-notes','notes':{'r4_cover':{'conclusion':'General-only import'}}}))
             page.once('dialog', lambda d:d.accept())
@@ -244,6 +244,53 @@ def main():
                         if width == 768 and n == 70:
                             check(scene.locator('thead th').evaluate_all('(cells)=>cells.every(e=>e.clientWidth>=100)'),f'Tablet {lang} matrix columns remain readable')
                     narrow.close()
+            # Feedback regressions use fresh contexts and repeatedly cross breakpoints.
+            feedback = browser.new_context(viewport={'width':1440,'height':900})
+            feedback.add_init_script("localStorage.setItem('item-general-v1-hidden','[\"r4_cover\"]')")
+            f = feedback.new_page()
+            for url in [base+'#r5_platform_architecture', base+'#r5_case_overview']:
+                f.goto(url);f.wait_for_timeout(400)
+                expected = 62 if url.endswith('architecture') else 3
+                check(f.evaluate('ISS_MEETING.current') == expected, 'Fresh original hash opens the exact page')
+                f.reload();f.wait_for_timeout(400)
+                check(f.evaluate('ISS_MEETING.current') == expected, 'Refresh preserves the original hash target')
+                check(f.locator('#r4_cover').evaluate('(e)=>e.hidden'), 'Hash startup preserves the hidden cover')
+            f.click('#directory');f.fill('#page-search','vision_ai_demo');f.locator('.directory-row .jump').click()
+            for toggle in ['#language','#theme','#language','#theme']:
+                # Simulate delayed media expanding before the selected scene.
+                f.evaluate("document.querySelector('#r5_c08_01').style.minHeight = (1200 + Math.random()*100)+'px'")
+                f.wait_for_timeout(120);f.click(toggle);f.wait_for_timeout(200)
+                check(f.evaluate('ISS_MEETING.current') == 57, 'Delayed media and language/theme changes preserve search page 58')
+                check(f.locator('#vision_ai_demo').evaluate('(e)=>Math.abs(e.getBoundingClientRect().top-document.querySelector(\'.topbar\').getBoundingClientRect().bottom-8)<3'), 'Layout changes realign the selected scene')
+            heights = []
+            for width,height in [(1440,900),(390,844),(768,1024),(1440,900),(390,844),(1440,900)]:
+                f.set_viewport_size({'width':width,'height':height});f.wait_for_timeout(200)
+                for lang in ['en','zh']:
+                    if f.locator('html').get_attribute('data-lang') != lang:f.click('#language')
+                    for n in [47,63,64,70,73]:
+                        f.evaluate('(n)=>ISS_MEETING.goTo(n-1)',n);f.wait_for_timeout(100)
+                        check(f.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'Continuous resize {width} {lang} page {n} no overflow')
+                        check(f.locator('.scene').nth(n-1).locator('.layer').evaluate_all('(es)=>es.every(e=>e.scrollHeight<=e.clientHeight+3)'),f'Continuous resize {width} {lang} architecture rows fit')
+                    if width == 1440:
+                        f.evaluate('ISS_MEETING.goTo(3)');f.wait_for_timeout(120)
+                        check(f.locator('#r5_case_overview .case').evaluate_all('(es)=>es.length===9&&es.every(e=>{const r=e.getBoundingClientRect();return r.top>=document.querySelector(\'.topbar\').getBoundingClientRect().bottom&&r.bottom<=document.querySelector(\'.bottom-bar\').getBoundingClientRect().top})'),f'Desktop {lang} all nine complete cases fit on screen')
+                heights.append(f.evaluate('[document.querySelector(\'.topbar\').offsetHeight,document.querySelector(\'.bottom-bar\').offsetHeight]'))
+            check(heights[0] == heights[3] == heights[5], 'Toolbar heights shrink back after repeated phone/tablet/desktop resizing')
+            check(sum(heights[1]) < 190, 'Phone toolbars use less than 190 pixels total')
+            f.evaluate('ISS_MEETING.goTo(3)');f.mouse.wheel(0,1000);f.wait_for_timeout(200)
+            check(f.evaluate('ISS_MEETING.current') != 3, 'User wheel scrolling releases the explicit page anchor')
+            f.evaluate('ISS_MEETING.goTo(57)');f.click('#directory');f.fill('#page-search','vision_ai_demo')
+            f.locator('.directory-row input').uncheck();f.locator('#directory-modal .close-modal').click();f.wait_for_timeout(150)
+            check(f.locator('#vision_ai_demo').evaluate('(e)=>e.hidden') and f.evaluate('ISS_MEETING.current') != 57, 'Hiding the anchored current page releases its target')
+            for width,height in [(1440,900),(1280,720),(390,844)]:
+                f.set_viewport_size({'width':width,'height':height})
+                if f.locator('html').get_attribute('data-lang') != 'zh':f.click('#language')
+                f.evaluate('ISS_MEETING.goTo(10)');f.wait_for_timeout(200)
+                play = f.locator('#r5_c02_video iframe').content_frame.locator('#play')
+                play.click()
+                check(play.get_attribute('aria-label') == 'Pause', f'Chinese WMS play button is clickable and starts at {width}x{height}')
+                play.click()
+            feedback.close()
             # A genuinely fresh file context tests each entry's own default language.
             for path, expected in [('general/index.html','en'),('Item_General_Demo.html','zh')]:
                 fresh = browser.new_context(viewport={'width':1440,'height':1000})

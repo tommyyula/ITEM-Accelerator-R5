@@ -25,8 +25,13 @@ def enhance_general(document):
         "document.getElementById('next').disabled=pos>=v.length-1}",
         "document.getElementById('next').disabled=pos>=v.length-1;document.dispatchEvent(new CustomEvent('general:page',{detail:current}))}",
     )
-    # Copy old notes once; retain the legacy data so other decks lose nothing.
+    # General notes stay separate; the existing JSON import remains explicit.
     document = document.replace("NOTE_KEY = 'iss-r5.discussion.notes'", "NOTE_KEY = 'item-general.discussion.notes'")
+    document = document.replace("let tick=false;function onScroll()", "let generalAnchor=null;const releaseAnchor=()=>{generalAnchor=null};window.addEventListener('wheel',releaseAnchor,{passive:true});window.addEventListener('touchstart',releaseAnchor,{passive:true});window.addEventListener('pointerdown',e=>{if(e.target===root)releaseAnchor()});document.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown',' ','Home','End','PageUp','PageDown'].includes(e.key))releaseAnchor()});let tick=false;function onScroll()")
+    document = document.replace("current=i;scenes[i].classList", "generalAnchor=i;current=i;scenes[i].classList")
+    document = document.replace("tick=false;const v=visible();let found", "tick=false;if(generalAnchor!==null){current=generalAnchor;updateProgress();return}const v=visible();let found")
+    document = document.replace("function applyVisibility(){scenes.forEach", "function applyVisibility(){generalAnchor=null;scenes.forEach")
+    document = document.replace("goTo,setDay,visible,openReader}", "goTo,setDay,visible,openReader,realign(){if(generalAnchor!==null)goTo(generalAnchor)}}")
     soup = BeautifulSoup(document, "html.parser")
     soup.html['data-general'] = 'true'
     soup.html['data-focus'] = 'true'  # an unobstructed stage; chapters remain one click away
@@ -58,9 +63,6 @@ def enhance_general(document):
     soup.select_one('.chapter-rail')['id'] = 'general-chapters'
     footer = soup.select_one('.bottom-bar')
     footer.append(BeautifulSoup('<label class="page-jump" data-general-ui><span class="zh">跳至页</span><span class="en">Go to</span><input id="page-number" type="number" min="1" max="82" value="1" aria-label="跳至原页码 / Go to original page number"></label><button class="ctrl" id="cases-home" data-general-ui><span class="zh">案例总览 ↗</span><span class="en">All cases ↗</span></button>', 'html.parser'))
-    migration = soup.new_tag('script')
-    migration.string = """try{if(localStorage.getItem('item-general.discussion.notes')===null){const legacy=localStorage.getItem('iss-r5.discussion.notes');if(legacy!==null)localStorage.setItem('item-general.discussion.notes',legacy)}}catch{}"""
-    soup.head.append(migration)
     script = soup.new_tag('script', id='general-demo-interactions')
     script.string = (SOURCE / 'general_demo.js').read_text()
     soup.body.append(script)

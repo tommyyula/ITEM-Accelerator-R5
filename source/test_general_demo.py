@@ -64,7 +64,7 @@ class GeneralPreservationTests(unittest.TestCase):
         for deck in (root, pages):
             self.assertIn("prefix='item-general-v1-'", str(deck))
             self.assertIn("NOTE_KEY = 'item-general.discussion.notes'", str(deck))
-            self.assertIn("localStorage.getItem('iss-r5.discussion.notes')", str(deck))
+            self.assertNotIn("localStorage.getItem('iss-r5.discussion.notes')", str(deck))
 
 
 if __name__ == '__main__':
