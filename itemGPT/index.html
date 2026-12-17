@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; media-src data: blob:; connect-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f7f6fb">
+<link rel="icon" href="data:,">
+<title>加密演示文稿 · Protected presentation</title>
+<style>
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#20192f;background:#f7f6fb;--brand:#753bbd;--muted:#686176}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(ellipse at 79% 5%,#eee5fc,transparent 62%),radial-gradient(ellipse at 12% 100%,#eae6f7,transparent 60%)}
+main{width:min(100%,464px);padding:clamp(23px,6vw,42px);background:#fff;border:1px solid #e4deed;border-radius:24px;box-shadow:0 24px 70px -30px #38185c3d,0 2px 5px #3c195b06}
+header,.wordmark,button,footer{display:flex;align-items:center}
+header{justify-content:space-between;margin-bottom:32px}
+.wordmark{font-family:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-size:34px;font-weight:850;letter-spacing:-.07em;line-height:1;color:var(--brand)}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.lock{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#f3edfd;color:var(--brand)}
+.lock svg{width:22px;height:22px}
+h1,p{margin:0}
+h1{font-size:clamp(23px,6vw,29px);letter-spacing:-.025em;line-height:1.25;font-weight:700;text-wrap:balance}
+p{font-size:14px;color:var(--muted);margin-top:9px;line-height:1.55}
+form{margin-top:28px}
+label{display:block;color:#4a4158;font-size:14px;font-weight:600;margin-bottom:9px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;justify-content:center;touch-action:manipulation}
+button:focus-visible{outline:3px solid #a17bda;outline-offset:3px}
+.field{position:relative}
+input{display:block;background:#fff;border:1px solid #cbc4d6;border-radius:11px;width:100%;height:50px;font-size:17px;padding:0 54px 0 15px;outline:none}
+input:focus{border-color:var(--brand);box-shadow:0 0 0 3px #753bbd1c}
+input[aria-invalid=true]{border-color:#b12448}
+#reveal{position:absolute;right:3px;top:3px;width:44px;height:44px;background:transparent;color:var(--muted);border-radius:9px}
+#reveal:hover{background:#f3edfd;color:var(--brand)}
+#reveal[aria-pressed=false] path:last-child{display:none}
+#status{color:#a02044;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+#status:not(:empty){margin-top:10px}
+#unlock{background:var(--brand);width:100%;height:50px;color:#fff;margin-top:18px;font-weight:600;font-size:16px;border-radius:11px;gap:10px}
+#unlock:hover{background:#6431a4}
+#unlock:disabled{cursor:wait;opacity:.8}
+#unlock:disabled svg{display:none}
+footer{margin-top:24px;padding-top:20px;border-top:1px solid #eeeaf3;gap:8px;color:var(--muted);font-size:12px;line-height:1.55}
+footer svg{width:16px;height:16px;color:var(--brand)}
+@media(max-height:540px){body{padding-block:12px}main{padding-block:20px}header,form,footer{margin-block:14px}header{margin-top:0}footer{padding-top:14px;margin-bottom:0}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="wordmark" aria-label="ITEM">item</span>
+    <span class="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="3"/><path d="M7.5 10V7a4.5 4.5 0 1 1 9 0v3M12 14.5v2"/></svg></span>
+  </header>
+  <h1 id="title">输入密码打开演示文稿</h1>
+  <p id="subtitle" lang="en">Enter the password to open this presentation.</p>
+  <form id="gate" autocomplete="off" novalidate>
+    <label for="pass" id="label">密码 · Password</label>
+    <div class="field">
+      <input id="pass" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" autocorrect="off" required aria-describedby="status">
+      <button id="reveal" type="button" aria-pressed="false" aria-label="显示密码 · Show password">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/></svg>
+      </button>
+    </div>
+    <div id="status" role="alert" aria-atomic="true"></div>
+    <button type="submit" id="unlock"><span id="action">解锁 · Unlock</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+    <noscript>请启用 JavaScript。Enable JavaScript to continue.</noscript>
+  </form>
+  <footer>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.7 8.8 8 11 4.3-2.2 8-6 8-11V5L12 2Z"/><path d="m8.5 11.5 2.5 2.6 4.7-5"/></svg>
+    <span id="privacy">仅在本机解密 · Decrypted on this device</span>
+  </footer>
+</main>
+<script id="sealed" type="application/octet-stream"></script>
+<script>
+(() => {
+  'use strict';
+  const el = id => document.getElementById(id);
+  const english = new URLSearchParams(location.search).get('lang') === 'en';
+  const pair = (zh, en) => english ? en + ' · ' + zh : zh + ' · ' + en;
+  const pass = el('pass'), gate = el('gate'), reveal = el('reveal'), submit = el('unlock');
+  const label = pair('解锁', 'Unlock');
+  if (english) {
+    document.documentElement.lang = 'en';
+    document.title = 'Protected presentation';
+    el('title').textContent = 'Unlock presentation';
+    el('subtitle').lang = 'zh-CN';
+    el('subtitle').textContent = '请输入密码打开演示文稿。';
+    el('label').textContent = pair('密码','Password');
+    el('action').textContent = label;
+    el('privacy').textContent = pair('仅在本机解密','Decrypted on this device');
+  }
+  function show(visible) {
+    pass.type = visible ? 'text' : 'password';
+    reveal.setAttribute('aria-pressed', String(visible));
+    const hint = visible ? pair('隐藏密码','Hide password') : pair('显示密码','Show password');
+    reveal.setAttribute('aria-label', hint);
+    reveal.title = hint;
+  }
+  show(false);
+  reveal.addEventListener('click', () => {
+    show(pass.type === 'password');
+    pass.focus();
+  });
+  pass.addEventListener('input', () => {
+    pass.removeAttribute('aria-invalid');
+    el('status').textContent = '';
+  });
+  window.addEventListener('pagehide', () => { pass.value = ''; show(false); });
+  function busy(active) {
+    pass.disabled = reveal.disabled = submit.disabled = active;
+    gate.setAttribute('aria-busy', String(active));
+    el('action').textContent = active ? pair('正在解锁…','Unlocking…') : label;
+  }
+  function error(message, invalid = false) {
+    busy(false);
+    if (invalid) pass.setAttribute('aria-invalid','true');
+    el('status').textContent = message;
+    pass.focus();
+  }
+  async function payload() {
+    const encoded = el('sealed').textContent;
+    if (encoded) {
+      if (Uint8Array.fromBase64) return Uint8Array.fromBase64(encoded);
+      const raw = atob(encoded), bytes = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; ++i) bytes[i] = raw.charCodeAt(i);
+      return bytes;
+    }
+    const response = await fetch('./deck.bin', {
+      mode:'same-origin', credentials:'omit', redirect:'error',
+      cache:'no-store', referrerPolicy:'no-referrer'
+    });
+    if (!response.ok) throw Error();
+    return new Uint8Array(await response.arrayBuffer());
+  }
+  async function openDeck(password) {
+    const packet = await payload();
+    if (packet.length < 57 || new TextDecoder().decode(packet.subarray(0,8)) !== 'ITMGATE1') throw Error();
+    const rounds = new DataView(packet.buffer,packet.byteOffset).getUint32(8);
+    if (rounds !== 750000) throw Error();
+    const material = await crypto.subtle.importKey('raw',password,'PBKDF2',false,['deriveKey']);
+    password.fill(0);
+    const key = await crypto.subtle.deriveKey({
+      name:'PBKDF2', hash:'SHA-256', salt:packet.subarray(12,28), iterations:rounds
+    },material,{name:'AES-GCM',length:256},false,['decrypt']);
+    let data;
+    try {
+      data = await crypto.subtle.decrypt({
+        name:'AES-GCM', iv:packet.subarray(28,40), additionalData:packet.subarray(0,40), tagLength:128
+      },key,packet.subarray(40));
+    } catch {
+      return null;
+    }
+    const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).text();
+  }
+  gate.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    if (!pass.value) return error(pair('请输入密码','Enter a password'),true);
+    if (!window.crypto?.subtle || !window.DecompressionStream) {
+      return error(pair('请使用新版浏览器和 HTTPS 或离线单文件','Use a current browser with HTTPS or the standalone file'));
+    }
+    const password = new TextEncoder().encode(pass.value);
+    pass.value = '';
+    show(false);
+    busy(true);
+    el('status').textContent = '';
+    let html;
+    try {
+      html = await openDeck(password);
+    } catch {
+      return error(pair('演示文稿加载失败，请重试','Could not load the presentation. Try again.'));
+    } finally {
+      password.fill(0);
+    }
+    if (html === null) return error(pair('密码错误或文件损坏，请重试','Incorrect password or damaged file. Try again.'),true);
+    document.open();
+    document.write(html);
+    document.close();
+  });
+})();
+</script>
+</body>
+</html>
