@@ -228,6 +228,22 @@ def main():
             table_scroll = m.locator('#r5_implementation_overview .general-table-scroll').evaluate('(e)=>{e.scrollLeft=100;return e.scrollLeft}')
             check(table_scroll > 0, 'Phone matrix scrolls within its accessible table region')
             mobile.close()
+            # Legacy fixed-width platform tables must stay scrollable above the phone breakpoint.
+            for width, height in [(390, 844), (768, 1024)]:
+                for lang in ['en', 'zh']:
+                    narrow = browser.new_context(viewport={'width':width, 'height':height})
+                    t = narrow.new_page()
+                    t.goto(base)
+                    if lang == 'zh':t.click('#language')
+                    for n in [47,63,64,68,70,73]:
+                        t.evaluate('(n)=>ISS_MEETING.goTo(n-1)',n);t.wait_for_timeout(100)
+                        check(t.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'{width}x{height} {lang} page {n} no document overflow')
+                        scene = t.locator('.scene').nth(n-1)
+                        check(scene.locator('.layer').evaluate_all('(rows)=>rows.every(e=>e.scrollHeight<=e.clientHeight+3)'),f'{width}x{height} {lang} page {n} architecture text fits')
+                        check(scene.locator('.general-table-scroll').evaluate_all('(tables)=>tables.every(e=>{e.scrollLeft=100;return e.scrollWidth<=e.clientWidth+1||e.scrollLeft>0})'),f'{width}x{height} {lang} page {n} overflowing tables scroll locally')
+                        if width == 768 and n == 70:
+                            check(scene.locator('thead th').evaluate_all('(cells)=>cells.every(e=>e.clientWidth>=100)'),f'Tablet {lang} matrix columns remain readable')
+                    narrow.close()
             # A genuinely fresh file context tests each entry's own default language.
             for path, expected in [('general/index.html','en'),('Item_General_Demo.html','zh')]:
                 fresh = browser.new_context(viewport={'width':1440,'height':1000})

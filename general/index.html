@@ -2979,6 +2979,7 @@ html[data-general] #story .scene .slide-container .kicker{color:var(--accent)!im
 html[data-general] #story .scene table{font-size:16px!important;line-height:1.55;background:var(--paper)!important;table-layout:fixed}
 html[data-general] #story .scene table th,html[data-general] #story .scene table td{padding:14px 16px!important;color:var(--ink)!important;border-bottom:1px solid var(--line)!important;vertical-align:top;word-break:normal;overflow-wrap:anywhere}
 html[data-general] #story .scene table thead{background:var(--soft)!important}
+.general-table-scroll{overflow-x:auto;max-width:100%;min-width:0;overscroll-behavior-x:contain;padding-bottom:8px}
 html[data-general] #story .scene img{max-width:100%;height:auto;object-fit:contain}
 html[data-general] #story .scene .video-slot,html[data-general] #story .scene .video-stage{background:var(--paper)!important;border-color:var(--line)!important;min-width:0;max-width:100%;margin:0}
 html[data-general] #story .scene video{display:block;width:100%!important;height:auto!important;max-height:calc(100svh - var(--general-top) - var(--general-bottom) - 230px)!important;object-fit:contain!important;background:#0d0b11!important;border-radius:8px!important}
@@ -3041,7 +3042,6 @@ html[data-general] #story #r5_case_overview .content{grid-template-columns:1fr!i
 html[data-general] #story #r5_case_overview .case{padding:22px 10px!important}
 html[data-general] #story .scene table{font-size:14px!important;table-layout:auto}
 html[data-general] #story .scene td,html[data-general] #story .scene th{padding:9px 8px!important}
-.general-table-scroll{overflow-x:auto;max-width:100%;overscroll-behavior-x:contain;padding-bottom:8px}
 .general-table-scroll table{min-width:560px}
 html[data-general] #story #r4_day1_agenda table{table-layout:fixed;font-size:14px!important}
 #r4_day1_agenda td:first-child,#r4_day1_agenda thead th:first-child{width:38px}
@@ -3070,6 +3070,8 @@ html[data-general]{scroll-padding-top:0}
 html[data-general] #story .scene{scroll-margin-top:calc(var(--general-top) + 8px)}
 html[data-general] #story .scene .cinema{width:100%!important;max-width:100%!important;min-width:0!important;background:var(--paper)!important;border-color:var(--line)!important}
 @media(max-width:700px){html[data-general] #story .scene .general-table-scroll table{min-width:560px!important}}
+@media(min-width:701px) and (max-width:1100px){html[data-general] #story #r5_implementation_overview .phases{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(min-width:701px){html[data-general] #story #r5_reusable_assets .matrix{min-width:1160px}}
 </style><script>try{if(localStorage.getItem('item-general.discussion.notes')===null){const legacy=localStorage.getItem('iss-r5.discussion.notes');if(legacy!==null)localStorage.setItem('item-general.discussion.notes',legacy)}}catch{}</script></head>
 <body>
 <noscript><div class="no-js">全部内容可滚动阅读；语言、主题及目录需要启用 JavaScript。</div></noscript>
