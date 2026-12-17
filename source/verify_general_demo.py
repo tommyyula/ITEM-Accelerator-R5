@@ -1,0 +1,220 @@
+"""Real Chrome regression and optional private screenshots for the legacy General deck.
+
+Requires requirements-dev.txt plus playwright; uses installed Google Chrome.
+  python3 source/verify_general_demo.py --output-dir .multica/evidence --shots
+Screenshots may contain existing deck material: keep the output directory private.
+"""
+import argparse
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
+from pathlib import Path
+import threading
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+CASES = [5, 11, 16, 26, 34, 41, 47, 55, 58]
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def copyfile(self, source, outputfile):
+        try:
+            super().copyfile(source, outputfile)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output-dir', type=Path, required=True)
+    parser.add_argument('--shots', action='store_true')
+    args = parser.parse_args()
+    out = args.output_dir.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    results = {'checks': [], 'layout': [], 'runtime_errors': []}
+    def check(condition, label):
+        if not condition:
+            raise AssertionError(label)
+        results['checks'].append(label)
+
+    server = ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=str(ROOT)))
+    worker = threading.Thread(target=server.serve_forever, daemon=True)
+    worker.start()
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(channel='chrome', headless=True)
+            context = browser.new_context(viewport={'width': 1440, 'height': 1000}, accept_downloads=True)
+            # Deliberately seed workshop preferences and existing notes before first open.
+            context.add_init_script("""localStorage.setItem('iss-r5-detailed-lang','zh');localStorage.setItem('iss-r5-detailed-theme','night');localStorage.setItem('iss-r5-detailed-hidden','[\"r5_case_overview\"]');localStorage.setItem('iss-r5.discussion.notes',JSON.stringify({r4_cover:{conclusion:'retained regression fixture'}}));""")
+            page = context.new_page()
+            page.on('pageerror', lambda e: results['runtime_errors'].append(str(e)))
+            base = f'http://127.0.0.1:{server.server_port}/general/'
+            page.goto(base)
+            page.wait_for_timeout(400)
+            page.add_style_tag(content='.scene.entered .page-inner{animation:none!important}')
+            check(page.locator('html').get_attribute('data-lang') == 'en', 'Clean no-parameter Pages entry is English despite workshop preference')
+            check(page.locator('html').get_attribute('data-theme') == 'day', 'Workshop night preference is isolated')
+            check(page.evaluate('ISS_MEETING.visible().length') == 82, 'Workshop visibility is isolated')
+            check(page.evaluate("localStorage.getItem('item-general.discussion.notes')===localStorage.getItem('iss-r5.discussion.notes')"), 'Existing notes are copied without deleting legacy data')
+
+            for lang in ['en', 'zh']:
+                if page.locator('html').get_attribute('data-lang') != lang:
+                    page.click('#language')
+                for theme in ['day', 'night']:
+                    if page.locator('html').get_attribute('data-theme') != theme:
+                        page.click('#theme')
+                    page.wait_for_timeout(100)
+                    directory = out / f'{lang}-{theme}'
+                    if args.shots:
+                        directory.mkdir(exist_ok=True)
+                    for index in range(82):
+                        page.evaluate('(i)=>ISS_MEETING.goTo(i)', index)
+                        page.wait_for_timeout(60)
+                        check(page.evaluate('ISS_MEETING.current') == index, f'{lang}/{theme} direct original page {index+1}')
+                        metrics = page.evaluate('''() => {
+                          const s=document.querySelectorAll('.scene')[ISS_MEETING.current];
+                          const clipped=[...s.querySelectorAll('*')].filter(e=>{
+                            const c=getComputedStyle(e),r=e.getBoundingClientRect();
+                            return r.width&&r.height&&['hidden','clip'].includes(c.overflowY)&&e.scrollHeight>e.clientHeight+3&&e.textContent.trim()&&!e.matches('video,iframe,svg,svg *');
+                          }).map(e=>e.tagName+'.'+e.className);
+                          return {width:document.documentElement.scrollWidth,viewport:innerWidth,clipped,
+                            top:s.getBoundingClientRect().top,header:document.querySelector('.topbar').getBoundingClientRect().bottom};
+                        }''')
+                        check(metrics['width'] <= metrics['viewport']+1, f'{lang}/{theme} page {index+1} no document horizontal overflow')
+                        check(abs(metrics['top'] - metrics['header'] - 8) <= 10, f'{lang}/{theme} page {index+1} jump aligned')
+                        if metrics['clipped']:
+                            results['layout'].append({'lang':lang, 'theme':theme, 'page':index+1, 'clipped':metrics['clipped']})
+                        if args.shots:
+                            page.wait_for_timeout(250)
+                            page.locator('.scene').nth(index).screenshot(path=str(directory / f'{index+1:02}.png'), style='.topbar,.bottom-bar,.chapter-rail{visibility:hidden!important}.scene.entered .page-inner{animation:none!important}')
+                    # Theme and language preserve a mid-deck page after asynchronous media replacement.
+                    page.evaluate('ISS_MEETING.goTo(46)')
+                    page.click('#language'); page.wait_for_timeout(100)
+                    check(page.evaluate('ISS_MEETING.current') == 46, 'Language toggle preserves current original page')
+                    page.click('#language'); page.wait_for_timeout(100)
+                    page.click('#theme'); page.wait_for_timeout(100)
+                    check(page.evaluate('ISS_MEETING.current') == 46, 'Theme toggle preserves current original page')
+                    page.click('#theme'); page.wait_for_timeout(100)
+
+            page.evaluate('ISS_MEETING.goTo(3)')
+            links = page.locator('#r5_case_overview a.case')
+            for i, expected in enumerate(CASES):
+                page.evaluate('ISS_MEETING.goTo(3)')
+                links.nth(i).click()
+                page.wait_for_timeout(80)
+                check(page.evaluate('ISS_MEETING.current+1') == expected, f'Case {i+1} links to original page {expected}')
+            page.evaluate('ISS_MEETING.goTo(3)')
+            links.first.focus();page.keyboard.press('Enter');page.wait_for_timeout(80)
+            check(page.evaluate('ISS_MEETING.current') == 4, 'Case links activate from keyboard focus')
+            page.click('#cases-home')
+            check(page.evaluate('ISS_MEETING.current') == 3, 'Quick return to all nine cases')
+            page.click('#focus-mode')
+            check(page.locator('#general-chapters').is_visible(), 'Chapters expand')
+            page.locator('.chapter-button').last.click()
+            check(page.evaluate('ISS_MEETING.current') >= 72, 'Chapter navigation')
+            page.click('#focus-mode')
+            page.locator('#page-number').fill('58');page.locator('#page-number').press('Enter')
+            page.wait_for_timeout(100)
+            check(page.evaluate('ISS_MEETING.current') == 57, 'Original page number jump')
+            page.keyboard.press('ArrowRight');page.wait_for_timeout(80)
+            check(page.evaluate('ISS_MEETING.current') == 58, 'Keyboard next')
+            page.keyboard.press('ArrowLeft');page.wait_for_timeout(80)
+            check(page.evaluate('ISS_MEETING.current') == 57, 'Keyboard previous')
+            page.evaluate('location.hash="r5_case_overview"');page.wait_for_timeout(100)
+            check(page.evaluate('ISS_MEETING.current') == 3, 'Existing hash direct navigation')
+            page.evaluate('window.scrollBy(0,innerHeight)');page.wait_for_timeout(100)
+            check(page.evaluate('scrollY') > 0, 'Native scrolling retained')
+            page.click('#directory');page.locator('#page-search').fill('r5_c02_video')
+            check(page.locator('.directory-row').count() == 1, 'Directory search by original ID')
+            page.locator('.directory-row input').uncheck()
+            page.locator('#page-search').fill('')
+            check(page.locator('.directory-row.is-hidden').count() == 1, 'Directory hide')
+            page.click('#restore-all')
+            check(page.locator('.directory-row.is-hidden').count() == 0, 'Directory restore')
+            page.locator('#directory-modal .close-modal').click()
+            page.click('#current-md')
+            check(page.locator('#reader-modal').evaluate('(e)=>e.open'), 'Original MD reader opens')
+            page.locator('#reader-content [data-selected]').wait_for()
+            check(page.locator('#reader-content [data-selected]').count() == 1, 'Matching original MD section is selected')
+            page.locator('#reader-modal .close-modal').click()
+            page.click('#resources')
+            with page.expect_download() as download:
+                page.click('[data-local-download="md"]')
+            check(download.value.suggested_filename == 'Item_General_Demo.md', 'Markdown download')
+            with page.expect_download() as download:
+                page.click('#export-meeting-notes')
+            note_file = Path(download.value.path())
+            check(json.loads(note_file.read_text())['notes']['r4_cover']['conclusion'] == 'retained regression fixture', 'Existing note data exports intact')
+            fixture = out / 'notes-fixture.json'
+            fixture.write_text(json.dumps({'type':'iss-r5-notes','notes':{'r4_cover':{'conclusion':'General-only import'}}}))
+            page.once('dialog', lambda d:d.accept())
+            page.locator('#import-meeting-notes').set_input_files(str(fixture));page.wait_for_timeout(100)
+            check(page.evaluate("JSON.parse(localStorage.getItem('item-general.discussion.notes')).r4_cover.conclusion") == 'General-only import', 'Note import works in General')
+            check(page.evaluate("JSON.parse(localStorage.getItem('iss-r5.discussion.notes')).r4_cover.conclusion") == 'retained regression fixture', 'General note import preserves workshop data')
+            page.locator('#resource-modal .close-modal').click()
+            page.click('#fullscreen');page.wait_for_timeout(100)
+            check(page.evaluate('Boolean(document.fullscreenElement)'), 'Chrome fullscreen enters')
+            page.click('#fullscreen');page.wait_for_timeout(100)
+            check(page.evaluate('!document.fullscreenElement'), 'Chrome fullscreen exits')
+
+            # Play the real available recordings, then leave the page and assert pause.
+            for lang in ['en', 'zh']:
+                if page.locator('html').get_attribute('data-lang') != lang:
+                    page.click('#language');page.wait_for_timeout(100)
+                for n in CASES:
+                    page.evaluate('(n)=>ISS_MEETING.goTo(n-1)', n);page.wait_for_timeout(100)
+                    player = page.locator('.scene').nth(n-1).locator('video:not([hidden])').first
+                    if player.count():
+                        state = player.evaluate('''async v=>{v.muted=true;try{await v.play();return {played:!v.paused,error:null}}catch(e){return {played:false,error:e.message}}}''')
+                        check(state['played'], f'{lang} original case video page {n} plays: {state}')
+                        page.evaluate('ISS_MEETING.goTo(3)');page.wait_for_timeout(80)
+                        check(player.evaluate('(v)=>v.paused'), f'{lang} video page {n} stops on leave')
+                    else:
+                        frame = page.locator('.scene').nth(n-1).locator('iframe').first
+                        if frame.count():
+                            check(frame.get_attribute('src') != 'about:blank', f'{lang} iframe page {n} restored on entry')
+                            page.evaluate('ISS_MEETING.goTo(3)')
+                            check(frame.get_attribute('src') == 'about:blank', f'{lang} iframe page {n} unloads on leave')
+                        else:
+                            results['checks'].append(f'{lang} page {n} has original non-video content or availability notice')
+
+            mobile = browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
+            m = mobile.new_page()
+            m.on('pageerror', lambda e:results['runtime_errors'].append(str(e)))
+            for lang in ['en','zh']:
+                m.goto(base)
+                m.add_style_tag(content='.scene.entered .page-inner{animation:none!important}')
+                if m.locator('html').get_attribute('data-lang') != lang:m.click('#language')
+                for theme in ['day','night']:
+                    if m.locator('html').get_attribute('data-theme') != theme:m.click('#theme')
+                    for n in [1,2,4,*CASES,63,72,82]:
+                        m.evaluate('(n)=>ISS_MEETING.goTo(n-1)',n);m.wait_for_timeout(80)
+                        check(m.evaluate('document.documentElement.scrollWidth<=390&&innerWidth===390'),f'Mobile {lang}/{theme} page {n} no horizontal document overflow')
+                        check(m.evaluate('ISS_MEETING.current+1')==n,f'Mobile {lang}/{theme} direct page {n}')
+                        if args.shots:
+                            folder=out/f'mobile-{lang}-{theme}';folder.mkdir(exist_ok=True)
+                            m.locator('.scene').nth(n-1).screenshot(path=str(folder/f'{n:02}.png'),style='.topbar,.bottom-bar{visibility:hidden!important}')
+            mobile.close()
+            # A genuinely fresh file context tests each entry's own default language.
+            for path, expected in [('general/index.html','en'),('Item_General_Demo.html','zh')]:
+                fresh = browser.new_context(viewport={'width':1440,'height':1000})
+                f=fresh.new_page();f.goto((ROOT/path).as_uri());f.wait_for_timeout(150)
+                check(f.locator('html').get_attribute('data-lang')==expected,f'file entry {path} keeps its original default language')
+                f.goto((ROOT/path).as_uri()+'#vision_ai_demo');f.wait_for_timeout(250)
+                check(f.evaluate('ISS_MEETING.current')==57,f'file entry {path} supports hash/page navigation')
+                fresh.close()
+            check(not results['runtime_errors'], 'No JavaScript runtime exceptions')
+            check(not results['layout'], 'No clipped text containers across 82 pages in both languages and themes')
+            browser.close()
+    finally:
+        server.shutdown();server.server_close();worker.join()
+        (out/'browser-results.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
+    print(json.dumps({'checks':len(results['checks']), 'layout_findings':results['layout'],'runtime_errors':results['runtime_errors']},ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()
