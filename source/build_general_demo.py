@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from bs4 import BeautifulSoup
 
 import build_site
+from general_demo_experience import enhance_general
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "source"
@@ -613,6 +614,7 @@ def main():
             f'<script>{script}</script>'
         )
         result = result.replace("</body>", media_controls + "</body>", 1)
+        result = enhance_general(result)
         result = re.sub(r"[ \t]+(?=\n)", "", result)
         for target in CASE_STARTS.values():
             if result.count(f'href="#{target}"') != 1 or f'id="{target}"' not in result:

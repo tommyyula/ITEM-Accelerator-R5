@@ -1,0 +1,151 @@
+/* General-only presentation surface; the workshop shell stays untouched. */
+:root{--bg:#faf9fc;--paper:#fff;--ink:#24202d;--muted:#686172;--accent:#753bbd;--soft:#f0ebf6;--line:#e1dce8;--header:rgba(250,249,252,.97);--general-top:68px;--general-bottom:64px;--general-left:192px}
+html[data-theme=night]{--bg:#121017;--paper:#1c1823;--ink:#f1edf7;--muted:#b6adbf;--accent:#b99ae7;--soft:#292233;--line:#3b3247;--header:rgba(18,16,23,.97)}
+html[data-general]{scroll-behavior:auto;scroll-padding-top:var(--general-top)}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans SC',sans-serif;-webkit-font-smoothing:antialiased}
+.topbar{min-height:0;padding:10px 24px;gap:20px;backdrop-filter:none}
+.wordmark{font-size:34px;line-height:1;color:var(--accent)}
+.brand-small{max-width:160px;font-size:9px;letter-spacing:.08em}
+.top-context{font-size:11px}.controls{margin-left:auto;align-items:center;gap:6px}
+.ctrl{min-height:36px;border-radius:7px;padding:7px 11px;font-size:12px;background:var(--paper)}
+.ctrl:disabled{opacity:.4;cursor:default}.ctrl:hover{border-color:var(--accent)}
+.ctrl:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.accent-button{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.accent-button:hover{background:var(--accent);color:var(--bg)}
+.chapter-rail{left:16px;top:calc(var(--general-top) + 30px);bottom:calc(var(--general-bottom) + 20px);width:158px;gap:8px}
+.rail-label{padding-bottom:16px;font-size:10px}.chapter-button{padding:11px 9px;font-size:11px;border-radius:0;border-left:2px solid transparent}.chapter-button .num{min-width:24px}.chapter-button.active{border-left-color:var(--accent);background:var(--soft)}
+.story{padding:var(--general-top) 42px var(--general-bottom) var(--general-left)}
+#story .scene{padding:25px 0 45px;min-height:calc(100svh - var(--general-top) - var(--general-bottom));justify-content:flex-start;scroll-margin-top:var(--general-top);background:none}
+#story .scene-tools{max-width:1320px;margin:0 auto 16px;opacity:.85;min-height:28px}.scene-tools .tag{font-size:10px;letter-spacing:.05em}.scene-tools .ctrl{min-height:28px;padding:3px 8px;font-size:10px}
+html[data-general] #story .scene .slide-container{max-width:1320px!important;min-height:0!important;padding:24px 34px!important;margin:0 auto!important}
+html[data-general] #story .scene .page-inner{min-height:0!important;gap:0}
+html[data-general] #story .scene .slide-container h1{font-size:clamp(30px,2.7vw,46px)!important;line-height:1.16!important;letter-spacing:-.035em!important;margin:14px 0 20px!important;font-weight:720!important;max-width:30em;text-wrap:balance}
+html[data-general] #story .scene .slide-container h2{font-size:22px!important;line-height:1.3!important;letter-spacing:-.018em!important}
+html[data-general] #story .scene .slide-container p,html[data-general] #story .scene .slide-container li{font-size:18px!important;line-height:1.65!important}
+html[data-general] #story .scene .slide-container .lead{font-size:19px!important;line-height:1.6!important;color:var(--muted)!important;max-width:58em}
+html[data-general] #story .scene .slide-container .content{padding-top:28px!important;gap:24px!important;align-items:start}
+html[data-general] #story .scene .slide-container .block{padding:22px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--paper)!important}
+html[data-general] #story .scene .slide-container .discussion{border-left:3px solid var(--accent)!important;border-radius:0!important;background:var(--soft)!important}
+html[data-general] #story .scene .slide-container .foot{padding-top:18px!important;margin-top:25px!important;border-top:1px solid var(--line)!important}
+html[data-general] #story .scene .slide-container .kicker{color:var(--accent)!important;font-size:10px!important;line-height:1.65!important;letter-spacing:.08em!important}
+html[data-general] #story .scene table{font-size:16px!important;line-height:1.55;background:var(--paper)!important;table-layout:fixed}
+html[data-general] #story .scene table th,html[data-general] #story .scene table td{padding:14px 16px!important;color:var(--ink)!important;border-bottom:1px solid var(--line)!important;vertical-align:top;word-break:normal;overflow-wrap:anywhere}
+html[data-general] #story .scene table thead{background:var(--soft)!important}
+.general-table-scroll{overflow-x:auto;max-width:100%;min-width:0;overscroll-behavior-x:contain;padding-bottom:8px}
+html[data-general] #story .scene img{max-width:100%;height:auto;object-fit:contain}
+html[data-general] #story .scene .video-slot,html[data-general] #story .scene .video-stage{background:var(--paper)!important;border-color:var(--line)!important;min-width:0;max-width:100%;margin:0}
+html[data-general] #story .scene video{display:block;width:100%!important;height:auto!important;max-height:calc(100svh - var(--general-top) - var(--general-bottom) - 230px)!important;object-fit:contain!important;background:#0d0b11!important;border-radius:8px!important}
+html[data-general] #story .scene iframe{max-width:100%;border-color:var(--line)!important}
+html[data-general] #story .scene .player-frame{width:100%;max-width:100%;height:auto!important;aspect-ratio:16/10;max-height:calc(100svh - var(--general-top) - var(--general-bottom) - 230px);background:#0d0b11}
+html[data-general] #story .scene .player-frame iframe{display:block;width:100%!important;height:100%!important}
+html[data-general] #story .scene .general-demo-media-status{padding:48px 24px;border:1px dashed var(--line);border-radius:10px;background:var(--soft)!important}
+/* A workflow converges through gated paths into a layered platform. No extra claims. */
+html[data-general] #story #r4_cover .slide-container{padding:24px 24px 0!important}
+html[data-general] #story #r4_cover .page-inner{display:grid!important;grid-template-columns:1.15fr 1fr;column-gap:20px;align-items:center}
+#r4_cover .kicker{grid-column:1;align-self:end}
+html[data-general] #story #r4_cover h1{grid-column:1;font-size:clamp(48px,5.1vw,82px)!important;line-height:1.04!important;max-width:11em;align-self:center;margin:24px 0!important;letter-spacing:-.055em!important}
+html[data-general] #story #r4_cover .page-inner>p{grid-column:1;color:var(--muted)!important;font-size:20px!important;max-width:30em;align-self:start;margin:0}
+.general-hero{grid-column:2;grid-row:1/4;width:100%;max-height:420px;color:var(--accent);overflow:visible}
+.general-hero .wire{fill:none;stroke:currentColor;stroke-width:1.2;opacity:.3}.general-hero .sheet{fill:var(--paper);stroke:currentColor;stroke-width:1.1}.general-hero .detail{fill:none;stroke:currentColor;stroke-width:1;opacity:.5}.general-hero .flow{fill:none;stroke:currentColor;stroke-width:2;stroke-dasharray:5 13;animation:general-signal 16s linear infinite}.general-hero .node{fill:var(--bg);stroke:currentColor;stroke-width:1.4}.general-hero .gate{fill:var(--accent)}
+@keyframes general-signal{to{stroke-dashoffset:-180}}
+html[data-general] #story #r4_cover ol{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:30px;margin:38px 0 0!important;padding:0!important;list-style:none;counter-reset:objective}
+html[data-general] #story #r4_cover li{padding:20px 0!important;border-top:1px solid var(--line)!important;font-size:16px!important;line-height:1.65!important;counter-increment:objective}
+#r4_cover li:before{content:'0' counter(objective);display:block;color:var(--accent);font:12px monospace;margin-bottom:14px}
+#r4_cover li strong{font-size:18px;line-height:1.4;display:inline-block;margin-bottom:10px;color:var(--ink)}
+html[data-general] #story #r4_day1_agenda table{margin-top:30px!important;border-top:1px solid var(--line)}
+#r4_day1_agenda tbody th{width:32%}#r4_day1_agenda td:first-child,#r4_day1_agenda thead th:first-child{width:65px}
+.general-route{display:inline-flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);padding:4px 0}
+.general-route:after{content:'↗';color:var(--accent);font-size:22px}.general-route:hover{text-decoration:underline;text-underline-offset:5px}
+html[data-general] #story #r5_case_overview .content{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0!important;border-top:1px solid var(--line);margin-top:28px}
+html[data-general] #story #r5_case_overview .case{position:relative;display:block;padding:24px!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;min-width:0;transition:background .15s}
+html[data-general] #story #r5_case_overview .case:hover,html[data-general] #story #r5_case_overview .case:focus-visible{background:var(--soft)!important}
+html[data-general] #story #r5_case_overview .case h2{display:flex!important;flex-wrap:wrap;gap:9px!important;font-size:19px!important;line-height:1.4!important;padding-right:18px}
+#r5_case_overview .case:after{content:'↗';position:absolute;right:16px;top:20px;color:var(--accent);font-size:22px}
+html[data-general] #story #r5_case_overview .case .num{display:block;flex-basis:100%;font:12px monospace;margin-bottom:7px}
+html[data-general] #story #r5_case_overview .case p{font-size:16px!important;line-height:1.65!important;color:var(--muted)!important;margin-bottom:0}
+.bottom-bar{min-height:0;padding:10px 24px;gap:12px;backdrop-filter:none}.build-label{display:none}.bottom-title{font-size:11px}.bottom-nav{gap:8px}.count{min-width:58px;font-size:12px}.progress{height:2px}
+.page-jump{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)}
+.page-jump input{width:54px;min-height:36px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px;text-align:center}
+html[data-general][data-focus=true]{--general-left:42px}
+html[data-focus=true] .chapter-rail{display:none}html[data-focus=true] .top-context,html[data-focus=true] .brand-small{display:none}
+.modal-body{overscroll-behavior:contain}.search-row{flex-wrap:wrap}.search-row input{min-width:160px}.directory-row input{width:20px;height:20px;accent-color:var(--accent)}.directory-row .jump{padding:12px 6px}
+@media(min-width:1600px){:root{--general-left:220px}.story{padding-right:60px}.chapter-rail{width:170px;left:26px}}
+@media(max-width:1100px){:root{--general-left:158px}.chapter-rail{width:132px;left:10px}.story{padding-right:20px}.top-context{display:none}.brand-small{display:none}.topbar{gap:10px;padding:10px 16px}.controls{gap:4px}.ctrl{padding:7px 9px}html[data-general] #story .scene .slide-container{padding:18px!important}.bottom-title{display:none}.bottom-bar{justify-content:space-between}.bottom-nav{margin-left:auto}}
+@media(max-width:700px){:root{--general-top:114px;--general-bottom:108px;--general-left:18px}
+.topbar{min-height:0;padding:8px 14px;gap:6px;flex-wrap:wrap}.brand{flex:1}.wordmark{font-size:30px}.controls{width:100%;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:5px}.controls .ctrl{flex:1;justify-content:center;font-size:11px;padding:7px 6px;white-space:nowrap}.controls #focus-mode{flex:0 0 auto}
+.chapter-rail{display:none;top:var(--general-top);left:14px;right:14px;bottom:auto;width:auto;height:auto;max-height:55svh;background:var(--paper);border:1px solid var(--line);padding:12px;flex-direction:column;box-shadow:0 14px 30px #0002;overflow:auto;z-index:35}
+html[data-focus=false] .chapter-rail{display:flex}.chapter-button{font-size:13px;min-height:44px}.chapter-button .num{font-size:12px}.rail-label{display:none}
+.story,html[data-focus=true] .story{padding:var(--general-top) 14px var(--general-bottom)}
+html[data-general] #story .scene{padding:20px 0 32px;min-height:calc(100svh - var(--general-top) - var(--general-bottom))}
+html[data-general] #story .scene .slide-container{padding:8px 4px!important}
+html[data-general] #story .scene .slide-container h1{font-size:30px!important;line-height:1.18!important}
+html[data-general] #story .scene .slide-container h2{font-size:21px!important}
+html[data-general] #story .scene .slide-container p,html[data-general] #story .scene .slide-container li{font-size:17px!important;line-height:1.65!important}
+html[data-general] #story .scene .slide-container .lead{font-size:17px!important}
+html[data-general] #story .scene .slide-container .content{gap:18px!important}
+html[data-general] #story .scene .slide-container .block{padding:17px!important}
+html[data-general] #story #r4_cover .page-inner{grid-template-columns:1fr!important}
+html[data-general] #story #r4_cover h1{font-size:46px!important;grid-column:1;max-width:12em;margin:20px 0!important}
+.general-hero{grid-row:auto;grid-column:1;width:85%;height:260px;justify-self:center;margin:12px 0}
+html[data-general] #story #r4_cover .page-inner>p{font-size:18px!important}
+html[data-general] #story #r4_cover ol{grid-template-columns:1fr!important;margin:12px 0 0!important;gap:10px!important}
+html[data-general] #story #r4_cover li{font-size:16px!important;padding:18px 0!important}
+html[data-general] #story #r5_case_overview .content{grid-template-columns:1fr!important}
+html[data-general] #story #r5_case_overview .case{padding:22px 10px!important}
+html[data-general] #story .scene table{font-size:14px!important;table-layout:auto}
+html[data-general] #story .scene td,html[data-general] #story .scene th{padding:9px 8px!important}
+.general-table-scroll table{min-width:560px}
+html[data-general] #story #r4_day1_agenda table{table-layout:fixed;font-size:14px!important}
+#r4_day1_agenda td:first-child,#r4_day1_agenda thead th:first-child{width:38px}
+#r4_day1_agenda tbody th{width:35%}
+html[data-general] #story .scene video{max-height:55svh!important}
+html[data-general] #story .scene .player-frame{max-height:none;aspect-ratio:16/11}
+.bottom-bar{padding:7px 14px;min-height:0;flex-wrap:wrap;gap:5px;align-content:center}.bottom-nav{width:100%;justify-content:space-between;gap:5px;order:1}.bottom-nav .ctrl{min-height:38px;font-size:11px;padding:6px 9px}.page-jump{order:2;margin-right:auto}.page-jump input{min-height:32px;width:46px}#cases-home{order:3;font-size:11px;min-height:32px}
+.search-row .ctrl{font-size:11px}.modal-header{padding:14px}.modal-header h2{font-size:17px}.modal-body{padding:16px}.scene-tools .tag{min-width:120px}
+}
+@media(prefers-reduced-motion:reduce){.general-hero .flow{animation:none}.scene.entered .page-inner{animation:none!important}.case{transition:none}}
+@media print{.general-hero .flow{animation:none}.topbar,.bottom-bar,.chapter-rail{display:none}.story{padding:0}.scene{break-before:page}.scene-tools{display:none}}
+/* Native architecture rows must grow with translated text, especially on phones. */
+html[data-general] #story .scene .layer{grid-template-columns:142px minmax(0,1fr) minmax(190px,23%)!important;height:auto!important;min-height:64px;overflow:visible!important;padding:12px 14px!important;gap:16px!important;background:var(--paper)!important;border-color:var(--line)!important}
+html[data-general] #story .scene .lnum{white-space:normal!important;line-height:1.5!important;color:var(--accent)!important;font-size:11px!important}
+html[data-general] #story .scene .lname,html[data-general] #story .scene .lname small{overflow:visible!important;line-height:1.5!important}
+html[data-general] #story .scene .lname small{font-size:14px!important;color:var(--muted)!important}
+html[data-general] #story .scene .lprod{font-size:14px!important;line-height:1.5!important;color:var(--accent)!important}
+html[data-general] #story .scene video{max-height:var(--general-media-height,calc(100svh - var(--general-top) - var(--general-bottom) - 330px))!important}
+html[data-general] #story .scene .player-frame{max-height:var(--general-media-height,calc(100svh - var(--general-top) - var(--general-bottom) - 330px))}
+.topbar,.bottom-bar{background:var(--bg)}
+@media(max-width:700px){html[data-general] #story .scene .layer{grid-template-columns:minmax(0,1fr)!important;gap:8px!important;padding:16px!important;height:auto!important}html[data-general] #story .scene video{max-height:55svh!important}html[data-general] #story .scene .player-frame{max-height:none}}
+/* Reserve the original 16:9 recording space before posters/metadata arrive. */
+html[data-general] #story .scene video{aspect-ratio:16/9}
+/* Native fragment loading and the JS jump use the same single header offset. */
+html[data-general]{scroll-padding-top:0}
+html[data-general] #story .scene{scroll-margin-top:calc(var(--general-top) + 8px)}
+html[data-general] #story .scene .cinema{width:100%!important;max-width:100%!important;min-width:0!important;background:var(--paper)!important;border-color:var(--line)!important}
+@media(max-width:700px){html[data-general] #story .scene .general-table-scroll table{min-width:560px!important}}
+@media(min-width:701px) and (max-width:1100px){html[data-general] #story #r5_implementation_overview .phases{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(min-width:701px){html[data-general] #story #r5_reusable_assets .matrix{min-width:1160px}}
+
+/* Size the bars from their contents, independently of the measured stage offsets. */
+@media(max-width:700px){
+  .controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+  .controls .ctrl{min-width:0;padding:7px 2px;font-size:10px;min-height:34px}
+}
+@media(max-width:360px){
+  .controls{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+html[data-general] #story #r5_c02_video .player-frame{box-sizing:border-box!important;padding:0!important}
+@media(min-width:1101px){
+  html[data-general] #story #r5_case_overview{padding-top:10px}
+  html[data-general] #story #r5_case_overview .scene-tools{margin-bottom:4px}
+  html[data-general] #story #r5_case_overview .slide-container{padding:10px 24px!important}
+  html[data-general] #story #r5_case_overview .page-inner{padding:0!important;margin:0!important;min-height:0!important}
+  html[data-general] #story #r5_case_overview h1{font-size:34px!important;margin:8px 0 12px!important}
+  html[data-general] #story #r5_case_overview .lead{font-size:16px!important;line-height:1.45!important;margin:10px 0!important}
+  html[data-general] #story #r5_case_overview .content{margin-top:10px;padding-top:0!important;grid-template-rows:auto!important}
+  html[data-general] #story #r5_case_overview .case{padding:12px 14px!important}
+  html[data-general] #story #r5_case_overview .case h2{font-size:18px!important;line-height:1.3!important;margin:0 0 6px!important;gap:6px!important}
+  html[data-general] #story #r5_case_overview .case .num{flex-basis:auto;margin:0;line-height:1.95}
+  html[data-general] #story #r5_case_overview .case p{font-size:16px!important;line-height:1.45!important;margin:0!important}
+  html[data-general] #story #r5_case_overview .discussion{padding:10px 14px!important;margin-top:12px!important;font-size:15px!important}
+  html[data-general] #story #r5_case_overview .foot{padding-top:8px!important;margin-top:12px!important}
+}

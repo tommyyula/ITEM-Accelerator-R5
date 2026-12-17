@@ -1,0 +1,12 @@
+<svg class="general-hero" viewBox="0 0 560 440" fill="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs><pattern id="general-grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" class="wire" opacity=".25"/></pattern></defs>
+  <path fill="url(#general-grid)" d="M30 24h500v390H30z"/>
+  <g class="wire"><path d="M58 84h90q26 0 26 26v43q0 26 30 26h75M58 164h62q22 0 22 22v10q0 24 30 24h107M58 244h80q30 0 30-26v-20q0-20 36-20M58 324h48q32 0 32-30v-29q0-27 38-27h103"/><path d="M280 178h63M280 220h63M280 262h63M420 220h76v85h-50M380 120V62h96M420 305v57h74"/></g>
+  <g class="flow"><path d="M58 84h90q26 0 26 26v43q0 26 30 26h75M58 244h80q30 0 30-26v-20q0-20 36-20h75M58 324h48q32 0 32-30v-29q0-27 38-27h103"/></g>
+  <g class="node"><rect x="40" y="67" width="36" height="34" rx="6"/><rect x="40" y="147" width="36" height="34" rx="6"/><rect x="40" y="227" width="36" height="34" rx="6"/><rect x="40" y="307" width="36" height="34" rx="6"/></g>
+  <g class="detail"><path d="M49 78h18m-18 6h12m-12 6h15M49 158h18m-18 6h12m-12 6h15M49 238h18m-18 6h12m-12 6h15M49 318h18m-18 6h12m-12 6h15"/><circle cx="174" cy="132" r="9"/><circle cx="152" cy="278" r="9"/><path d="m170 132 3 3 5-6m-30 149 3 3 5-6"/></g>
+  <g class="sheet"><path d="m238 292 130-65 146 70-130 65z"/><path d="m238 292 146 70v17l-146-70zm146 70 130-65v17l-130 65z"/><path d="m238 234 130-65 146 70-130 65z"/><path d="m238 234 146 70v17l-146-70zm146 70 130-65v17l-130 65z"/><path d="m238 176 130-65 146 70-130 65z"/><path d="m238 176 146 70v17l-146-70zm146 70 130-65v17l-130 65z"/></g>
+  <g class="detail"><path d="m267 174 101-49 116 55-100 50zM290 164l115 55m-85-69 115 55m-86-69 116 55M285 194l100-49m-71 63 100-49m-72 62 100-49"/><path d="m266 290 117 56 104-51m-221-62 117 56 104-51"/><path d="M238 179v130m276-125v130" stroke-dasharray="3 7"/></g>
+  <g class="gate"><circle cx="368" cy="174" r="5"/><circle cx="290" cy="164" r="3"/><circle cx="435" cy="205" r="3"/><rect x="470" y="56" width="12" height="12" rx="2"/><rect x="488" y="356" width="12" height="12" rx="2"/></g>
+  <g class="wire"><circle cx="368" cy="174" r="14"/><path d="M36 385h172m-172-8v16m172-16v16M526 100v225m-8-225h16m-16 225h16"/></g>
+</svg>
